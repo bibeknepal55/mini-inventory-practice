@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Product List</title>
+</head>
+<body>
+
+    <h1>Our Products</h1>
+
+    {% if user.is_authenticated %}
+
+        <p>Welcome, {{ user.username }}!</p>
+
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit">Logout</button>
+        </form>
+
+    {% else %}
+
+        <a href="{% url 'login' %}">Login</a>
+        |
+        <a href="{% url 'register' %}">Register</a>
+
+    {% endif %}
+
+    <hr>
+
+        <form method="GET" action="{% url 'product_list' %}">
+
+            <input
+                type="text"
+                name="q"
+                placeholder="Search products..."
+                value="{{ search_query }}"
+            >
+
+            <select name="category">
+
+                <option value="">All Categories</option>
+
+                {% for category in categories %}
+
+                    <option
+                        value="{{ category.id }}"
+                        {% if category.id == selected_category %}selected{% endif %}
+                    >
+                        {{ category.name }}
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+            <button type="submit">Search</button>
+
+            <a href="{% url 'product_list' %}">Clear Filters</a>
+
+        </form>
+
+        <hr>
+    
+        {% if perms.catalog.add_product %}
+
+            <a href="{% url 'product_create' %}">
+                Add New Product
+            </a>
+
+        {% endif %}
+
+    <hr>
+
+    {% for product in products %}
+
+        <div>
+            <h2>
+                <a href="{% url 'product_detail' product.id %}">
+                    {{ product.name }}
+                </a>
+            </h2>
+
+            <p>Price: Rs. {{ product.price }}</p>
+
+            <p>Quantity: {{ product.quantity }}</p>
+
+            <p>
+                Category:
+                {% if product.category %}
+                    {{ product.category.name }}
+                {% else %}
+                    No category
+                {% endif %}
+            </p>
+
+            <p>Suppliers:</p>
+
+            <ul>
+                {% for supplier in product.suppliers.all %}
+                    <li>{{ supplier.name }}</li>
+                {% empty %}
+                    <li>No suppliers</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <hr>
+
+    {% empty %}
+
+        <p>No products found.</p>
+
+    {% endfor %}
+
+</body>
+</html>

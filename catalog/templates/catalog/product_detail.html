@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ product.name }}</title>
+</head>
+<body>
+
+    <h1>{{ product.name }}</h1>
+
+    <p><strong>Description:</strong> {{ product.description }}</p>
+
+    <p><strong>Price:</strong> Rs. {{ product.price }}</p>
+
+    <p><strong>Quantity:</strong> {{ product.quantity }}</p>
+
+    <p>
+        <strong>Category:</strong>
+        {% if product.category %}
+            {{ product.category.name }}
+        {% else %}
+            No category
+        {% endif %}
+    </p>
+
+    <h3>Suppliers</h3>
+
+    <ul>
+        {% for supplier in product.suppliers.all %}
+            <li>{{ supplier.name }}</li>
+        {% empty %}
+            <li>No suppliers available.</li>
+        {% endfor %}
+    </ul>
+
+    <h3>Product Details</h3>
+
+    {% if product.details %}
+        <p>Warranty: {{ product.details.warranty_months }} months</p>
+        <p>Specifications: {{ product.details.specifications }}</p>
+    {% else %}
+        <p>No additional details available.</p>
+    {% endif %}
+
+    {% if perms.catalog.change_product %}
+    <a href="{% url 'product_update' product.pk %}">
+        Update Product
+    </a>
+    {% endif %}
+
+    {% if perms.catalog.delete_product %}
+
+    <br><br>
+
+    <a href="{% url 'product_delete' product.pk %}">
+        Delete Product
+    </a>
+
+    {% endif %}
+    
+    <br><br>
+
+    <a href="{% url 'product_list' %}">Back to Products</a>
+
+</body>
+</html>
